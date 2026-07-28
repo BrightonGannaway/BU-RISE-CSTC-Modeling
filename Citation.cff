@@ -1,0 +1,31 @@
+# This CITATION.cff file was generated with cffinit.
+# Visit https://bit.ly/cffinit to generate yours today!
+
+cff-version: 1.2.0
+title: 'CSTC Model With BP, OCD, and Psilocybin parameters'
+message: >-
+  If you use this software, please cite it using the
+  metadata from this file.
+type: software
+authors:
+  - given-names: Brighton
+    family-names: Gannaway
+    email: brighton@bu.edu
+  - given-names: Elora
+    family-names: Sekour
+    email: eloras@bu.edu
+  - given-names: Anya
+    family-names: Jayaraman
+    email: anyabhat@bu.edu
+  - given-names: Devon Chong
+    family-names: Jayaraman
+    email: devonch@bu.edu
+repository-code: >-
+  https://github.com/BrightonGannaway/BU-RISE-CSTC-Modeling.git
+keywords:
+  - CSTC
+  - Bipolar Disorder
+  - OCD
+  - Psilocybin
+  - Neuroscience
+license: GPL-3.0

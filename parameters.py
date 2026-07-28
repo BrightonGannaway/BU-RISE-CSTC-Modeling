@@ -1,6 +1,6 @@
 DEFAULT_PARAMETERS = {
-    "ce": 30,
-    "ci": 20,
+    "ce": 15,
+    "ci": 40,
     "ce1": 20,
     "ce2": 20,
     "ci1": 20,
