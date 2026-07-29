@@ -1,6 +1,6 @@
 DEFAULT_PARAMETERS = {
-    "ce": 15,
-    "ci": 40,
+    "ce": 30,
+    "ci": 30,
     "ce1": 20,
     "ce2": 20,
     "ci1": 20,
@@ -30,3 +30,17 @@ class State:
     S = 4
     I = 5
     T = 6
+
+
+ce = DEFAULT_PARAMETERS["ce"]
+ci = DEFAULT_PARAMETERS["ci"]
+
+connectivity_matrix = {
+    "C": {"D1": ce, "D2": ce},
+    "D1":{"D2": ci, "I": ci},
+    "D2":{"D1": ci, "E": ci},
+    "E":{"S": ci},
+    "S":{"I": ce},
+    "I":{"T": ci},
+    "T":{"C": ce, "D1": ce, "D2": ce}
+}
