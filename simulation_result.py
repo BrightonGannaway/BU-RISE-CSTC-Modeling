@@ -7,3 +7,5 @@ class Simulation_Result:
     perturbation: str
     t: np.ndarray
     y: np.ndarray
+
+

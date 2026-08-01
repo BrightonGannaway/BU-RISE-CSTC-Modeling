@@ -44,8 +44,8 @@ class ParameterPerturbation(Perturbation):
                 m[self.source][key] = m[self.source][key] * self.scale + self.delta  
 
         elif self.target is not None: 
-            for key, value in m.items():
-                if self.target in value:
-                    m[key][self.target] = m[key][self.target] * self.scale + self.delta
+            for outer_key, inner_dict in m.items():
+                if self.target in inner_dict:
+                    inner_dict[self.target] = inner_dict[self.target] * self.scale + self.delta
 
         return m

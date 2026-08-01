@@ -50,7 +50,6 @@ class CSTC_Model:
         dI = -I + (1 - I) * self.sigmoid(-p["ci"] * D1 + p["ce"] * S, "i")
         dT = -T + (1 - T) * self.sigmoid(-p["ci"] * I + p["P"], "e")  # p is stimulus inputted into thalamus
 
-
         return np.array([dC, d1, d2, dE, dS, dI, dT])
 
     def derivatives_local(self, t, y):
