@@ -7,7 +7,7 @@ class Simulation:
     def __init__(self, model):
         self.model = model
 
-    def run_global(self, y0, t_span=(0, 100), dt=0.0001):
+    def run_global(self, y0, t_span=(0, 200), dt=0.001):
 
         t_eval = np.arange(t_span[0], t_span[1], dt)
         solution = solve_ivp(
@@ -16,7 +16,7 @@ class Simulation:
 
         return solution
 
-    def run_local(self, y0, t_span=(0, 100), dt=0.0001):
+    def run_local(self, y0, t_span=(0, 100), dt=0.001):
         t_eval = np.arange(t_span[0], t_span[1], dt)
         solution = solve_ivp(
             self.model.derivatives_local, t_span, y0, t_eval=t_eval, method="RK45"

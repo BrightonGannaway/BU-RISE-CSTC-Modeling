@@ -3,7 +3,9 @@ from scipy.signal import find_peaks
 from scipy.optimize import curve_fit
 import similaritymeasures as sm
 
-class Graph_Analysis:
+import copy
+
+class Graph_Analyzer:
 
     #cleanup methods
     def condense(self, x1, y1, x2, y2):
@@ -57,3 +59,89 @@ class Graph_Analysis:
         graphs = self.condense(x1, y1, x2, y2)
         score = sm.area_between_two_curves(graphs["exp"], graphs["num"])
         return score 
+
+class Bifurcation_Analyzer:
+
+    def __init__(self, simulator):
+        self.sim = simulator
+
+    def sweep(self, 
+              parameter, 
+              values, 
+              y0 = [0, 0, 0, 0, 0 ,0 ,0],
+              measurement="equilibrium",
+              regions="",
+              direction="forward",
+              continuation=True,
+              variable=0, 
+              transient_fraction=0.8):
+
+        x = []
+        y = []
+
+        current_y0 = np.array(y0, dtype=float)
+
+        #original parameters
+        original = copy.deepcopy(self.sim.model.p)
+
+        for i, value in enumerate(values):
+            #reset param to clean for new value
+            self.sim.model.p = copy.deepcopy(original)
+
+            if type(parameter) == list:
+                for param in parameter:
+                    self.sim.model.p[param] = value
+            else:
+                self.sim.model.p[parameter] = value
+
+            result = self.sim.run_global(y0)
+
+            signal = result.y[variable]
+
+            start = int(len(signal) * transient_fraction)
+            signal = signal[start:]
+
+            if measurement == "equilibrium":
+                activity = np.mean(signal)
+                x.append(value)
+                y.append(activity)
+
+            elif measurement == "peaks":
+                peaks, _ = find_peaks(signal)
+                for peak in signal[peaks]:
+                    x.append(value)
+                    y.append(peak)
+
+            else:
+                raise ValueError("Unknown measurement")
+
+            #continuation analyzing multiple equilibria 
+            # current_y0 = result.y[:, -1].copy()
+            print(f"{round((i + 1)/len(values) * 100, 3)}% done with sweep")
+
+        self.sim.model.p = original
+        return np.array(x), np.array(y)
+
+
+
+
+
+
+
+        # x_parameters = []
+        # y_bif = []
+
+        # for r in values:
+        #     self.model.p[parameter] = r
+
+        #     sol = self.sim.run_global(y0=zeroes)
+        #     tail = sol.y[:, -500:]
+        #     signal = tail[variable]
+        #     peaks, _ = find_peaks(signal)
+        #     activities = signal[peaks]
+
+        #     for a in activities:
+        #         x_parameters.append(r)
+        #         y_bif.append(a)
+
+        # return (x_parameters, y_bif)

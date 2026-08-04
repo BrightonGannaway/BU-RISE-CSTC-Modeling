@@ -1,6 +1,6 @@
 DEFAULT_PARAMETERS = {
-    "ce": 20,
-    "ci": 20,
+    "ce": 15,
+    "ci": 40,
     "ce1": 20,
     "ce2": 20,
     "ci1": 0,
@@ -34,13 +34,15 @@ class State:
 
 ce = DEFAULT_PARAMETERS["ce"]
 ci = DEFAULT_PARAMETERS["ci"]
+ce1 = DEFAULT_PARAMETERS["ce1"]
+ce2 = DEFAULT_PARAMETERS["ce2"]
 ci1 = DEFAULT_PARAMETERS["ci1"]
 ci2 = DEFAULT_PARAMETERS["ci2"]
 
 connectivity_matrix = {
     "C": {"D1": ce , "D2": ce },
-    "D1":{"D2": ci1, "I": ci},
-    "D2":{"D1": ci2, "E": ci},
+    "D1":{"D2": ci, "I": ci},
+    "D2":{"D1": ci, "E": ci},
     "E":{"S": ci},
     "S":{"I": ce},
     "I":{"T": ci },
@@ -49,8 +51,8 @@ connectivity_matrix = {
 
 OCD_matrix = {
     "C": {"D1": ce, "D2": ce},
-    "D1":{"D2": ci1, "I": ci},
-    "D2":{"D1": ci2, "E": ci},
+    "D1":{"D2": ci, "I": ci},
+    "D2":{"D1": ci, "E": ci},
     "E":{"S": ci},
     "S":{"I": ce},
     "I":{"T": ci},
