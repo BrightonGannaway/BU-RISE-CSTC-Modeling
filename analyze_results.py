@@ -64,6 +64,10 @@ class Bifurcation_Analyzer:
 
     def __init__(self, simulator):
         self.sim = simulator
+            
+
+
+
 
     def sweep(self, 
               parameter, 
@@ -145,3 +149,17 @@ class Bifurcation_Analyzer:
         #         y_bif.append(a)
 
         # return (x_parameters, y_bif)
+
+def stability_analysis(result, variable, transient_fraction=0.8, measurement="equilibrium"):
+        signal = result.y[variable]
+
+        start = int(len(signal) * transient_fraction)
+        signal = signal[start:]
+
+        if measurement == "equilibrium":
+            activity = np.mean(signal)
+            return activity
+
+        if measurement == "peaks":
+            peaks, _ = find_peaks(signal)
+            return peaks

@@ -7,7 +7,7 @@ class Simulation:
     def __init__(self, model):
         self.model = model
 
-    def run_global(self, y0, t_span=(0, 200), dt=0.001):
+    def run_global(self, y0, t_span=(0, 100), dt=0.001):
 
         t_eval = np.arange(t_span[0], t_span[1], dt)
         solution = solve_ivp(

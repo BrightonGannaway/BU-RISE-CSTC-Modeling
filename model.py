@@ -42,13 +42,13 @@ class CSTC_Model:
         on the inputs of other regions
         """
 
-        dC = -C + (1 - C) * self.sigmoid(p["ce"] * T, "e")
-        d1 = -D1 + (1 - D1) * self.sigmoid(p["ce"] * C + p["ce"] * T - p["ci"] * D2, "i")
-        d2 = -D2 + (1 - D2) * self.sigmoid(p["ce"] * C + p["ce"] * T - p["ci"] * D1, "i")
-        dE = -E + (1 - E) * self.sigmoid(-p["ci"] * D2, "i")
+        dC = -C + (1 - C) * self.sigmoid(p["ce1"] * T, "e")
+        d1 = -D1 + (1 - D1) * self.sigmoid(p["ce1"] * C + p["ce1"] * T - p["ci"] * D2, "i")
+        d2 = -D2 + (1 - D2) * self.sigmoid(p["ce1"] * C + p["ce1"] * T - p["ci"] * D1, "i")
+        dE = -E + (1 - E) * self.sigmoid(-p["ci1"] * D2, "i")
         dS = -S + (1 - S) * self.sigmoid(-p["ci"] * E, "e")
-        dI = -I + (1 - I) * self.sigmoid(-p["ci"] * D1 + p["ce"] * S, "i")
-        dT = -T + (1 - T) * self.sigmoid(-p["ci"] * I + p["P"], "e")  # p is stimulus inputted into thalamus
+        dI = -I + (1 - I) * self.sigmoid(-p["ci1"] * D1 + p["ce"] * S, "i")
+        dT = -T + (1 - T) * self.sigmoid(-p["ci1"] * I + p["P"], "e")  # p is stimulus inputted into thalamus
 
         return np.array([dC, d1, d2, dE, dS, dI, dT])
 
