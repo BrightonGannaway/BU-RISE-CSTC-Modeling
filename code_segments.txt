@@ -1,0 +1,210 @@
+# Temporary code that can easily be swapped in and out to produce different figures for analysis.
+# Not the most professional, but we are on a time limit. 
+
+# --- single region activity ecolution --- #
+
+    model = CSTC_Model(DP)
+    sim = Simulation(model)
+    sol = sim.run_global(y0=y0)
+
+    plt.yscale('log')
+    plt.yticks([0.001, 0.01, 0.1, 1.0])
+    plt.ylim(0.001, 1.0)
+    plt.plot(sol.t, sol.y[0], label="Cortex", color="red")
+    plt.plot(sol.t, sol.y[1], label="Striatum", color="green")
+    plt.plot(sol.t, sol.y[6], label="Thalamus", color="blue")
+    plt.title(f"Evolution of CSTC temporal behavior (OCD-like)\nce = {DP["ce"]} | ci = {DP["ci"]}")
+
+# --- end --- #
+
+
+
+
+# --- 3d evolution of stable oscillation --- #
+
+    sol = sim.run_global(y0=y0)
+    normal_result = Simulation_Result(
+        defaults,
+        "normal",
+        sol.t,
+        sol.y[0]
+    )
+    # plt.plot(normal_result.t, normal_result.y, label="cortex")
+
+
+    ce_changes = np.arange(8, 20, 1)
+    results = []
+
+    for i, step in enumerate(ce_changes):
+        # -- global perturbation
+        p = ParameterPerturbation(changes={"ce":+(step)}).apply_global(DP, 0)
+        model = CSTC_Model(p)
+        sim = Simulation(model)
+        sol = sim.run_global(y0=y0)
+
+        # -- local perturbation (cortex, thalamus, basal ganglia)
+        # m = ParameterPerturbation(target="C", scale=step).apply_local(OCD_matrix, 0)
+        # m = ParameterPerturbation(target="T", scale=step).apply_local(m, 0)
+        # m = ParameterPerturbation(target="D1", scale=step).apply_local(m, 0)
+        # m = ParameterPerturbation(target="D2", scale=step).apply_local(m, 0)
+        # model = CSTC_Model(DP)
+        # model.matrix = m
+        # sim = Simulation(model)
+        # sol = sim.run_local(y0=y0)
+
+        result = Simulation_Result(
+            p,
+            f"ce = {step}",
+            sol.t,
+            sol.y[0]
+        )
+        results.append(result)
+
+    scores = []
+    ga = Graph_Analysis()
+    for result in results:
+        score = ga.MAE(normal_result.t, normal_result.y, result.t, result.y)
+        # print(score)
+        scores.append(score)
+
+    score_max = max(scores)
+
+    # plt.plot(ce_changes, scores)
+    # plt.xlabel("ce")
+    # plt.ylabel("area score of similarity to normal")
+
+    fig = plt.figure(figsize=(10,7))
+    ax = fig.add_subplot(projection="3d")
+
+    x = np.linspace(0, 10, 100)
+
+    cmap = plt.get_cmap('viridis')
+
+    color_map = []
+    for score in scores:
+        color_map.append(cmap(score / score_max))
+
+    ax.set_zscale('log')
+    ax.set_zticks([0.001, 0.01, 0.1, 1.0])
+    ax.set_zlim(0.001, 0.6)
+
+    for ce, result, color in zip(ce_changes, results, color_map):
+
+        linestyle = "-"
+        if ga.is_osc_decay(result.t, result.y):
+            linestyle = "--"
+
+        if ce == 15:
+            ax.plot(result.t, result.y, zs=ce, zdir="y", color="red", linewidth=2, axlim_clip=True, linestyle=linestyle)
+        else:
+            ax.plot(result.t, result.y, zs=ce, zdir="y", color=color, linewidth=2, axlim_clip=True, linestyle=linestyle)
+
+
+    ax.set_xlabel("X Axis (Time)")
+    ax.set_ylabel("Y Axis (ce)")
+    ax.set_zlabel("Z Axis (Cortex Activity)")
+    
+    fig.subplots_adjust(left=0.01, right=0.75)
+    fig.suptitle("Fit of Global Excitation Evolution to Normal\n(ci = 20)", fontsize=16)
+
+    ax.view_init(elev=25, azim=-50)
+
+    #plotting color bar
+    norm =colors.Normalize(vmax=score_max, vmin=0)
+    cax = ax.inset_axes([1.2, 0.2, 0.05, 0.6])
+    cbar = fig.colorbar(
+        cm.ScalarMappable(norm=norm, cmap=cmap),
+        cax=cax,
+        orientation='vertical'
+    )
+    cbar.set_label("Absolute Error to Normal")
+        
+# --- end --- #
+
+# --- Bifrucations --- #
+
+    plt.figure(figsize=(8,6), dpi=300)
+    total_time = 100
+    dt = 0.0001
+    iterations = round(total_time / dt)
+
+    last_points = round(iterations * 0.1)
+
+    # setup parameter range and state space
+    ce_steps = 60
+    r_values = np.linspace(0, 40, ce_steps)
+
+    model = CSTC_Model(DP)
+    sim = Simulation(model)
+
+
+    activity_starts = np.linspace(-0.2, 0.6, 30)
+
+    for i, start in enumerate(activity_starts):
+        y0[State.C] = start
+        y0[State.D1] = start
+        y0[State.D2] = start
+
+
+        analyzer = Bifurcation_Analyzer(sim)
+        x, y = analyzer.sweep(
+            parameter=["ce", "ce1"],
+            values=r_values,
+            y0=y0,
+            variable=State.C
+        )
+
+        local_analyzer = Bifurcation_Analyzer(sim)
+        x1, y1 = local_analyzer.sweep(
+            parameter="ce1",
+            values=r_values,
+            y0=y0,
+            variable=State.C
+        )
+
+        print(f" ---- {round((i + 1)/len(activity_starts) * 100, 3)}% ---- Total")
+        plt.scatter(x, y, s=5, marker='o', color="red", label="untreated")
+        plt.scatter(x1, y1, s=5, marker='^', color="red", label="treated")
+    
+
+    plt.title("Cortical Equilibrium Under Local Excitation Perturbation")
+    plt.xlabel("ce")
+    plt.ylabel("Cortex Activity")
+
+
+# --- end --- #
+
+# --- color analysis of ce' ci' perturbations on psilocybin targeted regions --- #
+    model = CSTC_Model(DP)
+
+    local_e = np.linspace(0, 40, 41)
+    local_i = np.linspace(0, 40, 41)
+
+    result = np.zeros((len(local_e), len(local_i)))
+
+    for n, i in enumerate(local_i):
+        for m, e in enumerate(local_e):
+            model.p["ce1"] = e
+            model.p["ci1"] = i
+            sim = Simulation(model)
+            sol = sim.run_global(y0=y0)
+
+            result[n][m] = stability_analysis(sol, State.C)
+        print(f" ---- {round((n + 1)/len(local_i) * 100, 3)}% of i values done ---- ")
+
+    target = EQ_GLOBAL_E20_I20
+
+    # finding closest value
+    diff = np.abs(result - target)
+    idx_flat = np.argmin(diff)
+    row_idx, col_idx = np.unravel_index(idx_flat, result.shape)
+    print(f"Closest parameters ce' = {col_idx}' ci' = {row_idx}")
+
+    fig, ax = plt.subplots()
+    vmin, vmax = diff.min(), diff.max() 
+    norm = colors.LogNorm()
+    mesh = ax.pcolormesh(diff, norm=norm, cmap="viridis", edgecolors="k", linewidth=1)
+
+    fig.colorbar(mesh, ax=ax, label=f'Distance to "Normal" Regime\nce = 15, ci = 40')
+
+# --- end --- #
